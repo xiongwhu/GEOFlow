@@ -19,6 +19,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 use Throwable;
 
@@ -301,9 +302,11 @@ class TaskController extends Controller
                     'updated_at' => now(),
                 ]);
 
-            DB::table('article_queue')->where('task_id', $taskId)->delete();
-            DB::table('task_materials')->where('task_id', $taskId)->delete();
-            DB::table('task_schedules')->where('task_id', $taskId)->delete();
+            foreach (['article_queue', 'task_materials', 'task_schedules'] as $table) {
+                if (Schema::hasTable($table)) {
+                    DB::table($table)->where('task_id', $taskId)->delete();
+                }
+            }
 
             // SoftDeletes 默认会排除刚软删的文章；这里必须包含回收站文章，否则 FK 会阻止删除任务。
             Article::withTrashed()

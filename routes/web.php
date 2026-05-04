@@ -181,6 +181,9 @@ Route::prefix($adminPrefix)->name('admin.')->middleware(['admin.locale'])->group
         Route::get('materials', [MaterialsController::class, 'index'])->name('materials.index');
         Route::get('url-import', [UrlImportController::class, 'index'])->name('url-import');
         Route::post('url-import', [UrlImportController::class, 'store'])->name('url-import.store');
+        Route::post('url-import/{jobId}/retry', [UrlImportController::class, 'retry'])
+            ->name('url-import.retry')
+            ->whereNumber('jobId');
         Route::get('url-import/history', [UrlImportController::class, 'history'])->name('url-import.history');
         Route::get('url-import/{jobId}', [UrlImportController::class, 'show'])
             ->name('url-import.show')

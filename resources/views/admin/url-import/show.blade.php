@@ -12,10 +12,21 @@
                     <p class="mt-1 text-sm text-gray-600 break-all">{{ $job->url }}</p>
                 </div>
             </div>
-            <a href="{{ route('admin.url-import.history') }}" class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
-                <i data-lucide="history" class="w-4 h-4 mr-2"></i>
-                {{ __('admin.url_import.button.view_history') }}
-            </a>
+            <div class="flex items-center gap-2">
+                @if ($job->status === 'queued')
+                    <form method="POST" action="{{ route('admin.url-import.retry', ['jobId' => $job->id]) }}">
+                        @csrf
+                        <button type="submit" class="inline-flex items-center px-4 py-2 border border-blue-200 text-sm font-medium rounded-md text-blue-700 bg-blue-50 hover:bg-blue-100">
+                            <i data-lucide="play-circle" class="w-4 h-4 mr-2"></i>
+                            立即执行
+                        </button>
+                    </form>
+                @endif
+                <a href="{{ route('admin.url-import.history') }}" class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                    <i data-lucide="history" class="w-4 h-4 mr-2"></i>
+                    {{ __('admin.url_import.button.view_history') }}
+                </a>
+            </div>
         </div>
 
         <div class="bg-white shadow rounded-lg overflow-hidden">

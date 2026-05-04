@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\ProcessUrlImportJob;
 use App\Models\ImageLibrary;
 use App\Models\KeywordLibrary;
 use App\Models\KnowledgeBase;
@@ -65,6 +66,12 @@ class UrlImportController extends Controller
             'level' => 'info',
             'message' => __('admin.url_import.section.new_job_desc'),
         ]);
+        ProcessUrlImportJob::dispatch((int) $job->id)->onQueue('default');
+        UrlImportJobLog::query()->create([
+            'job_id' => $job->id,
+            'level' => 'info',
+            'message' => '任务已派发到队列（default）',
+        ]);
 
         return redirect()->route('admin.url-import.show', ['jobId' => $job->id]);
     }
@@ -97,6 +104,23 @@ class UrlImportController extends Controller
                 'failed' => UrlImportJob::query()->where('status', 'failed')->count(),
             ],
         ]);
+    }
+
+    public function retry(int $jobId): RedirectResponse
+    {
+        $job = UrlImportJob::query()->findOrFail($jobId);
+        if ($job->status !== 'queued') {
+            return back()->withErrors('仅排队中的任务可以立即执行。');
+        }
+
+        ProcessUrlImportJob::dispatch((int) $job->id)->onQueue('default');
+        UrlImportJobLog::query()->create([
+            'job_id' => $job->id,
+            'level' => 'info',
+            'message' => '管理员手动触发立即执行（default）',
+        ]);
+
+        return back()->with('message', '已提交立即执行。');
     }
 
     private function loadStats(): array

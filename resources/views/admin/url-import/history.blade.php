@@ -39,6 +39,7 @@
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('admin.status.label') }}</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('admin.url_import.section.progress') }}</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('admin.admin_users.column_created') }}</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
                         </tr>
                     </thead>
                     <tbody class="bg-white divide-y divide-gray-200">
@@ -53,10 +54,22 @@
                                 <td class="px-6 py-4 text-sm text-gray-600">{{ __('admin.url_import_history.status.' . $job->status) }}</td>
                                 <td class="px-6 py-4 text-sm text-gray-600">{{ (int) $job->progress_percent }}%</td>
                                 <td class="px-6 py-4 text-sm text-gray-600">{{ optional($job->created_at)->format('Y-m-d H:i') }}</td>
+                                <td class="px-6 py-4 text-sm text-gray-600">
+                                    @if ($job->status === 'queued')
+                                        <form method="POST" action="{{ route('admin.url-import.retry', ['jobId' => $job->id]) }}">
+                                            @csrf
+                                            <button type="submit" class="inline-flex items-center rounded-md border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-100">
+                                                立即执行
+                                            </button>
+                                        </form>
+                                    @else
+                                        -
+                                    @endif
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="px-6 py-10 text-center text-sm text-gray-500">{{ __('admin.url_import.progress.waiting') }}</td>
+                                <td colspan="5" class="px-6 py-10 text-center text-sm text-gray-500">{{ __('admin.url_import.progress.waiting') }}</td>
                             </tr>
                         @endforelse
                     </tbody>
